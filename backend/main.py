@@ -2,9 +2,9 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from contextlib import asynccontextmanager
-from routes import voice, document
-from config import validate_config
+import os
 from routes import voice, document, faq
+from config import validate_config
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -35,4 +35,8 @@ app.include_router(faq.router, prefix="/api/faq", tags=["FAQ"])
 def health_check():
     return {"status": "ok", "app": "Swasthya Setu"}
 
-app.mount("/", StaticFiles(directory="../frontend", html=True), name="frontend")
+# Determine frontend path: works for both local dev and Docker/HF Spaces
+_frontend_dir = os.path.join(os.path.dirname(__file__), "..", "frontend")
+if not os.path.isdir(_frontend_dir):
+    _frontend_dir = "/app/frontend"
+app.mount("/", StaticFiles(directory=_frontend_dir, html=True), name="frontend")
